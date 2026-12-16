@@ -1,0 +1,35 @@
+name: Build for GD 2.2074
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [Win64, Android32, Android64]
+    runs-on: ${{ matrix.target == 'Win64' && 'windows-latest' || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select mod.json
+        shell: bash
+        run: cp versions/mod-2.2074.json mod.json
+      - uses: geode-sdk/build-geode-mod@main
+        with:
+          target: ${{ matrix.target }}
+          sdk: given
+          bindings-ref: 262722335fa38846bd3df71ea6cad2d615534b6e
+          combine: true
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: combine
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BotMenu-GD-2.2074
+          path: ${{ steps.combine.outputs.build-output }}
